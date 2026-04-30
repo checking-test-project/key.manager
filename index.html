@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Chaves - Imobiliária</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --text: #020617;
+      --muted: #475569;
+      --line: #e5e7eb;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --red: #dc2626;
+      --orange: #ea580c;
+      --green: #16a34a;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(1200px, calc(100% - 32px));
+      margin: 16px auto 28px;
+    }
+
+    .hero {
+      background: var(--dark);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: #e5e7eb;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card .label {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .card .number {
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 80px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr 104px;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      height: 43px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      height: 39px;
+      border: none;
+      border-radius: 8px;
+      padding: 0 15px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      background: var(--blue);
+      white-space: nowrap;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-red {
+      background: var(--red);
+    }
+
+    .btn-orange {
+      background: var(--orange);
+    }
+
+    .btn-green {
+      background: var(--green);
+    }
+
+    .btn-gray {
+      background: #6b7280;
+      color: white;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .message {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .table-panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-panel h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th,
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .status-free {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .status-busy {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .status-unknown {
+      color: #a16207;
+      font-weight: 800;
+    }
+
+    .detail-value.status-free,
+    .detail-value.status-busy,
+    .detail-value.status-unknown {
+      font-weight: 400;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .details {
+      margin: 14px 0 18px;
+      border: 1px solid #d7dde7;
+      border-radius: 16px;
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .details-header {
+      display: grid;
+      grid-template-columns: 1fr auto 48px;
+      align-items: center;
+      min-height: 54px;
+      background: #e4ebf4;
+      border-bottom: 1px solid #d7dde7;
+    }
+
+    .details-title {
+      padding: 16px 18px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .details-lock-title {
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #020617;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .details-close {
+      width: 48px;
+      height: 54px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: #020617;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .details-close:hover {
+      background: rgba(15, 23, 42, 0.08);
+      filter: none;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .detail-item {
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      min-height: 48px;
+    }
+
+    .detail-item:nth-child(odd) {
+      border-right: 1px solid var(--line);
+    }
+
+    .detail-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 850px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .btn-row button {
+        width: auto;
+        flex: 1 1 180px;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-item:nth-child(odd) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        width: min(100% - 20px, 1200px);
+      }
+
+      .hero {
+        padding: 20px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        margin-bottom: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Sistema centralizado de controle de chaves</h1>
+      <p>Painel simplificado apenas para consulta. Pesquise por aircode, endereço, nome do funcionário, ou liste todas as chaves livres e ocupadas.</p>
+    </section>
+
+    <section class="cards">
+      <div class="card">
+        <div class="label">Total de imóveis/chaves</div>
+        <div class="number" id="totalKeys">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Chaves livres</div>
+        <div class="number" id="freeKeys">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Chaves ocupadas</div>
+        <div class="number" id="busyKeys">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Funcionários cadastrados</div>
+        <div class="number" id="totalUsers">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pesquisar</h2>
+
+      <div class="form-grid">
+        <div>
+          <label for="searchType">Tipo de consulta</label>
+          <select id="searchType">
+            <option value="aircode">Aircode</option>
+            <option value="address">Endereço</option>
+            <option value="name">Nome do funcionário</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="searchValue">Valor</label>
+          <input id="searchValue" type="text" placeholder="Ex.: CASA001, Rua A ou Maria" />
+        </div>
+
+        <button onclick="searchData()">Pesquisar</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-red" onclick="loadAllData()">Atualizar tudo</button>
+        <button class="btn-orange" onclick="showBusyKeys()">Ver tudo ocupado</button>
+        <button class="btn-green" onclick="showFreeKeys()">Ver todas chaves livres</button>
+        <button class="btn-gray" onclick="clearSearches()">Limpar buscas</button>
+      </div>
+
+      <div class="hint">Pesquise apenas por aircode, endereço ou nome do funcionário.</div>
+      <div class="message" id="message">Carregando dados do Firebase...</div>
+    </section>
+
+    <div id="resultDetails"></div>
+
+    <section class="table-panel">
+      <h2 id="tableTitle">Todas as chaves</h2>
+      <div class="table-scroll" id="tableContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const FIREBASE_URL = "https://key-management-d4bd1-default-rtdb.europe-west1.firebasedatabase.app";
+    const FIREBASE_AUTH = "qbJdZ2ZWMAtB9FHxPrk5pjJVXEAEqGwfkKUi1uCV";
+
+    let aircodesData = {};
+    let rfidsData = {};
+    let currentRows = [];
+
+    async function firebaseGet(path) {
+      const cleanPath = path.replace(/^\/+|\/+$/g, "");
+      const url = `${FIREBASE_URL}/${cleanPath}.json?auth=${FIREBASE_AUTH}&t=${Date.now()}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Erro HTTP ${response.status} ao consultar /${cleanPath}`);
+      }
+
+      return await response.json();
+    }
+
+    async function refreshDataOnly() {
+      const [aircodes, rfids] = await Promise.all([
+        firebaseGet("aircodes"),
+        firebaseGet("rfids")
+      ]);
+
+      aircodesData = aircodes || {};
+      rfidsData = rfids || {};
+      updateSummary();
+    }
+
+    async function loadAllData() {
+      setMessage("Atualizando dados do Firebase...");
+      clearDetails();
+
+      try {
+        await refreshDataOnly();
+        currentRows = buildRows();
+        renderTable(currentRows, "Todas as chaves");
+
+        setMessage(`Dados atualizados em ${new Date().toLocaleString("pt-BR")}.`);
+      } catch (error) {
+        console.error(error);
+        setMessage(`Falha ao carregar dados: ${error.message}`);
+      }
+    }
+
+    function updateSummary() {
+      const rows = buildRows();
+      const total = rows.length;
+      const free = rows.filter(row => row.normalizedStatus === "free").length;
+      const busy = rows.filter(row => row.normalizedStatus === "busy").length;
+      const users = Object.keys(rfidsData).length;
+
+      document.getElementById("totalKeys").textContent = total;
+      document.getElementById("freeKeys").textContent = free;
+      document.getElementById("busyKeys").textContent = busy;
+      document.getElementById("totalUsers").textContent = users;
+    }
+
+    function buildRows() {
+      return Object.entries(aircodesData)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([aircode, data]) => {
+          const currentRfid = data.current_rfid || data.current_user || data.rfid || "";
+          const user = findUser(currentRfid, data.current_user_name);
+          const normalizedStatus = normalizeStatus(data.status);
+
+          return {
+            aircode,
+            address: data.address || "-",
+            status: data.status || "-",
+            normalizedStatus,
+            lockId: data.lock_id ?? "-",
+            currentUserName: data.current_user_name || user?.name || "-",
+            borrowedByUserName: data.borrowed_by_user_name || data.current_user_name || user?.name || "-",
+            currentRfid: currentRfid || "-",
+            borrowedAt: data.borrowed_at || 0,
+            returnedAt: data.returned_at || 0,
+            lastUpdate: data.last_update || 0,
+            returnedByRfid: data.returned_by_rfid || "-",
+            returnedByUserName: data.returned_by_user_name || "-",
+            user
+          };
+        });
+    }
+
+    function normalizeStatus(status) {
+      const value = String(status || "").toLowerCase().trim();
+
+      if (["free", "livre", "available", "disponivel", "disponível"].includes(value)) {
+        return "free";
+      }
+
+      if (["busy", "occupied", "ocupada", "ocupado", "in_use", "in-use", "used", "borrowed"].includes(value)) {
+        return "busy";
+      }
+
+      return "unknown";
+    }
+
+    function statusText(status) {
+      const normalized = normalizeStatus(status);
+
+      if (normalized === "free") return "Livre";
+      if (normalized === "busy") return "Ocupada";
+      return status || "Desconhecido";
+    }
+
+    function statusClass(status) {
+      const normalized = normalizeStatus(status);
+
+      if (normalized === "free") return "status-free";
+      if (normalized === "busy") return "status-busy";
+      return "status-unknown";
+    }
+
+    function findUser(rfidOrUserId, fallbackName = "") {
+      const reference = String(rfidOrUserId || "").trim();
+      const fallback = String(fallbackName || "").trim().toLowerCase();
+
+      if (reference) {
+        const normalizedRfidKey = reference.startsWith("RFID_") ? reference : `RFID_${reference}`;
+
+        if (rfidsData[reference]) return rfidsData[reference];
+        if (rfidsData[normalizedRfidKey]) return rfidsData[normalizedRfidKey];
+
+        const byUid = Object.values(rfidsData).find(user => {
+          return String(user.tag_uid || "").toUpperCase() === reference.replace("RFID_", "").toUpperCase();
+        });
+        if (byUid) return byUid;
+
+        const byUserId = Object.values(rfidsData).find(user => {
+          return String(user.user_id || "").toUpperCase() === reference.toUpperCase();
+        });
+        if (byUserId) return byUserId;
+      }
+
+      if (fallback) {
+        const byName = Object.values(rfidsData).find(user => {
+          return String(user.name || "").toLowerCase() === fallback;
+        });
+        if (byName) return byName;
+      }
+
+      return null;
+    }
+
+    async function showBusyKeys() {
+      setMessage("Consultando chaves ocupadas...");
+      clearDetails();
+
+      try {
+        await refreshDataOnly();
+        const rows = buildRows().filter(row => row.normalizedStatus === "busy");
+        currentRows = rows;
+        renderTable(rows, "Chaves ocupadas");
+        setMessage(`${rows.length} chave(s) ocupada(s) encontrada(s).`);
+      } catch (error) {
+        console.error(error);
+        setMessage(`Falha ao carregar dados: ${error.message}`);
+      }
+    }
+
+    async function showFreeKeys() {
+      setMessage("Consultando chaves livres...");
+      clearDetails();
+
+      try {
+        await refreshDataOnly();
+        const rows = buildRows().filter(row => row.normalizedStatus === "free");
+        currentRows = rows;
+        renderTable(rows, "Chaves livres");
+        setMessage(`${rows.length} chave(s) livre(s) encontrada(s).`);
+      } catch (error) {
+        console.error(error);
+        setMessage(`Falha ao carregar dados: ${error.message}`);
+      }
+    }
+
+    async function searchData() {
+      setMessage("Consultando dados...");
+      clearDetails();
+
+      const type = document.getElementById("searchType").value;
+      const rawValue = document.getElementById("searchValue").value.trim();
+
+      if (!rawValue) {
+        setMessage("Digite um valor para pesquisar.");
+        return;
+      }
+
+      const value = rawValue.toLowerCase();
+
+      try {
+        await refreshDataOnly();
+      } catch (error) {
+        console.error(error);
+        setMessage(`Falha ao carregar dados: ${error.message}`);
+        return;
+      }
+
+      const rows = buildRows();
+      let filtered = [];
+
+      if (type === "aircode") {
+        filtered = rows.filter(row => row.aircode.toLowerCase().includes(value));
+      }
+      if (type === "address") {
+        filtered = rows.filter(row => String(row.address || "").toLowerCase().includes(value));
+      }
+
+      if (type === "name") {
+        filtered = rows.filter(row => {
+          return String(row.currentUserName || "").toLowerCase().includes(value) ||
+                 String(row.returnedByUserName || "").toLowerCase().includes(value) ||
+                 String(row.user?.name || "").toLowerCase().includes(value);
+        });
+      }
+      currentRows = filtered;
+      renderTable(filtered, `Resultado da pesquisa: ${rawValue}`);
+
+      if (filtered.length === 1) {
+        renderDetails(filtered[0]);
+      }
+
+      setMessage(`${filtered.length} resultado(s) encontrado(s).`);
+    }
+
+    function renderTable(rows, title) {
+      document.getElementById("tableTitle").textContent = title;
+      const container = document.getElementById("tableContainer");
+
+      if (!rows.length) {
+        container.innerHTML = `<div class="empty">Nenhum registro encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Aircode</th>
+              <th>Endereço</th>
+              <th>Status</th>
+              <th>Trava</th>
+              <th>Usuário atual</th>
+              <th>Último empréstimo</th>
+              <th>Detalhes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>${escapeHtml(row.aircode)}</td>
+                <td>${escapeHtml(row.address)}</td>
+                <td class="${statusClass(row.status)}">${escapeHtml(statusText(row.status))}</td>
+                <td>${escapeHtml(row.lockId)}</td>
+                <td>${escapeHtml(row.currentUserName)}</td>
+                <td>${escapeHtml(formatTimestamp(row.borrowedAt))}</td>
+                <td><button type="button" onclick='renderDetailsByAircode("${escapeAttribute(row.aircode)}")'>Detalhes</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderDetailsByAircode(aircode) {
+      const row = currentRows.find(item => item.aircode === aircode) || buildRows().find(item => item.aircode === aircode);
+      if (row) renderDetails(row);
+    }
+
+    function renderDetails(row) {
+      const user = row.user || {};
+      const container = document.getElementById("resultDetails");
+
+      container.innerHTML = `
+        <div class="details">
+          <div class="details-header">
+            <div class="details-title">Detalhes de ${escapeHtml(row.aircode)}</div>
+            <div class="details-lock-title">Tranca ${escapeHtml(row.lockId)}</div>
+            <button type="button" class="details-close" onclick="closeDetails()" aria-label="Fechar detalhes">×</button>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Endereço</div><div class="detail-value">${escapeHtml(row.address)}</div></div>
+            <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value ${statusClass(row.status)}">${escapeHtml(statusText(row.status))}</div></div>
+            <div class="detail-item"><div class="detail-label">Usuário atual</div><div class="detail-value">${escapeHtml(row.currentUserName)}</div></div>
+            <div class="detail-item"><div class="detail-label">Telefone</div><div class="detail-value">${escapeHtml(user.phone || "-")}</div></div>
+            <div class="detail-item"><div class="detail-label">Último empréstimo</div><div class="detail-value">${escapeHtml(formatUserAndDate(row.borrowedByUserName, row.borrowedAt))}</div></div>
+            <div class="detail-item"><div class="detail-label">Última devolução</div><div class="detail-value">${escapeHtml(formatUserAndDate(row.returnedByUserName, row.returnedAt))}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeDetails() {
+      document.getElementById("resultDetails").innerHTML = "";
+    }
+
+    function clearDetails() {
+      closeDetails();
+    }
+
+    function clearSearches() {
+      document.getElementById("searchType").value = "aircode";
+      document.getElementById("searchValue").value = "";
+
+      currentRows = [];
+      clearDetails();
+
+      document.getElementById("tableTitle").textContent = "Nenhuma consulta selecionada";
+      document.getElementById("tableContainer").innerHTML =
+        `<div class="empty">Nenhum dado listado. Use os botões de consulta ou faça uma pesquisa.</div>`;
+
+      setMessage("Busca limpa. Escolha uma nova consulta para listar os dados.");
+    }
+
+    function formatUserAndDate(userName, timestamp) {
+      const name = userName && userName !== "-" ? userName : "-";
+      const date = formatTimestamp(timestamp);
+
+      if (name === "-" && date === "-") return "-";
+      if (date === "-") return name;
+      if (name === "-") return date;
+      return `${name} - ${date}`;
+    }
+
+    function formatTimestamp(value) {
+      if (!value || value === "" || Number(value) === 0) return "-";
+
+      const number = Number(value);
+      if (Number.isNaN(number)) return String(value);
+
+      const date = new Date(number);
+      if (Number.isNaN(date.getTime())) return String(value);
+
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function setMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return String(value ?? "")
+        .replaceAll("\\", "\\\\")
+        .replaceAll('"', "\\\"")
+        .replaceAll("'", "\\'");
+    }
+
+    document.getElementById("tableContainer").innerHTML = `<div class="empty">Nenhum dado listado ainda. Use os botões de consulta para carregar as informações.</div>`;
+    setMessage("Nenhum dado listado no primeiro acesso. Clique em Atualizar tudo, Ver tudo ocupado, Ver todas chaves livres ou faça uma pesquisa.");
+  </script>
+</body>
+</html>
